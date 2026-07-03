@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>DRAKON SKY</title>
+  <style>
+    /* ===== RESET & FONT ===== */
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Inter','Segoe UI',system-ui,-apple-system,sans-serif}
+    html,body{width:100%;height:100%;background:#06060e;color:#e8e8e8;overflow:hidden;position:fixed;top:0;left:0}
+    ::-webkit-scrollbar{width:2px}
+    ::-webkit-scrollbar-track{background:transparent}
+    ::-webkit-scrollbar-thumb{background:rgba(0,245,212,0.15);border-radius:10px}
+    
+    .app{width:100%;height:100%;max-width:100%;display:flex;flex-direction:column;overflow:hidden;position:relative;background:#06060e}
+    
+    /* ===== GLOW ===== */
+    .bg-glow{position:fixed;top:-30%;left:-30%;width:160%;height:160%;background:radial-gradient(ellipse at 20% 30%,rgba(0,245,212,0.03),transparent 50%),radial-gradient(ellipse at 80% 70%,rgba(123,47,252,0.03),transparent 50%);pointer-events:none;z-index:0}
+    
+    /* ===== STATUS BAR ===== */
+    .status-bar{background:rgba(255,255,255,0.02);border-bottom:1px solid rgba(255,255,255,0.03);padding:8px 22px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;z-index:2;min-height:34px;backdrop-filter:blur(20px)}
+    .status-bar .left{font-size:9px;color:rgba(255,255,255,0.15);letter-spacing:5px;font-weight:700;text-transform:uppercase}
+    .status-bar .right{font-size:9px;color:rgba(255,255,255,0.15);letter-spacing:1px;display:flex;align-items:center;gap:6px}
+    .status-bar .right .dot{display:inline-block;width:5px;height:5px;background:#00f5d4;border-radius:50%;animation:pulse 1.8s infinite;box-shadow:0 0 20px rgba(0,245,212,0.15)}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.2;transform:scale(0.8)}}
+    
+    /* ===== LOGIN ===== */
+    #login{flex:1;display:flex;flex-direction:column;justify-content:center;padding:30px 28px 24px;z-index:1;position:relative;overflow-y:auto}
+    #login .foto-bg{position:absolute;top:0;left:0;width:100%;height:100%;z-index:-1;overflow:hidden;background:#000}
+    #login .foto-bg img{width:100%;height:100%;object-fit:cover;display:block;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+    #login .foto-bg .overlay{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(6,6,14,0.3);z-index:1;backdrop-filter:blur(2px)}
+    
+    .brand{text-align:center;margin-bottom:30px;position:relative;z-index:2}
+    .brand .logo{font-size:64px;display:block;margin-bottom:6px;filter:drop-shadow(0 0 80px rgba(0,245,212,0.05))}
+    .brand h1{font-size:32px;font-weight:900;background:linear-gradient(135deg,#00f5d4,#7b2ffc,#00f5d4);background-size:200% 200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:6px;animation:gradient 4s ease infinite;text-shadow:0 0 60px rgba(0,245,212,0.05)}
+    @keyframes gradient{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+    .brand .sub{font-size:10px;color:rgba(255,255,255,0.06);letter-spacing:12px;text-transform:uppercase;margin-top:6px;font-weight:400}
+    .brand .badge{display:inline-block;background:rgba(0,245,212,0.04);border:1px solid rgba(0,245,212,0.06);border-radius:30px;padding:4px 24px;font-size:8px;color:#00f5d4;letter-spacing:4px;margin-top:12px;backdrop-filter:blur(10px);font-weight:600}
+    
+    .input-group{margin-bottom:14px;position:relative;z-index:2}
+    .input-group label{display:block;font-size:9px;color:rgba(255,255,255,0.12);text-transform:uppercase;letter-spacing:3.5px;margin-bottom:8px;font-weight:600}
+    .input-group input{width:100%;padding:18px 22px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04);border-radius:18px;color:#fff;font-size:15px;outline:none;transition:0.4s;backdrop-filter:blur(10px)}
+    .input-group input:focus{border-color:rgba(0,245,212,0.08);background:rgba(255,255,255,0.03);box-shadow:0 0 60px rgba(0,245,212,0.02)}
+    .input-group input::placeholder{color:rgba(255,255,255,0.04)}
+    
+    .btn-login{width:100%;padding:19px;border:none;border-radius:18px;background:linear-gradient(135deg,#00f5d4,#7b2ffc);color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-top:10px;box-shadow:0 4px 60px rgba(0,245,212,0.04);transition:0.4s;letter-spacing:2.5px;position:relative;z-index:2;overflow:hidden}
+    .btn-login::after{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle,transparent 30%,rgba(255,255,255,0.02) 70%);pointer-events:none}
+    .btn-login:hover{opacity:0.92;transform:scale(1.01);box-shadow:0 4px 80px rgba(0,245,212,0.06)}
+    
+    .login-footer{display:flex;justify-content:center;gap:44px;margin-top:24px;font-size:9px;color:rgba(255,255,255,0.04);letter-spacing:3.5px;position:relative;z-index:2}
+    .login-footer span{cursor:pointer;transition:0.4s;padding:4px 12px;border-radius:20px}
+    .login-footer span:hover{color:#00f5d4;background:rgba(0,245,212,0.02)}
+    
+    .error-msg{color:#ff6b6b;font-size:12px;text-align:center;margin-top:14px;display:none;line-height:1.8;padding:14px;background:rgba(255,107,107,0.02);border-radius:16px;border:1px solid rgba(255,107,107,0.04);position:relative;z-index:2;font-weight:500}
+    .error-msg a{color:#00f5d4;text-decoration:none;font-weight:700}
+    
+    /* ===== DASHBOARD ===== */
+    #dash{display:none;flex:1;flex-direction:column;overflow:hidden;z-index:1;position:relative;padding-top:4px}
+    
+    .dash-header{display:flex;justify-content:space-between;align-items:center;padding:10px 22px 8px;flex-shrink:0;border-bottom:1px solid rgba(255,255,255,0.02)}
+    .dash-header .status-aktif{font-size:9px;color:#00f5d4;font-weight:700;border:1px solid rgba(0,245,212,0.04);padding:5px 20px;border-radius:30px;background:rgba(0,245,212,0.01);letter-spacing:0.5px;backdrop-filter:blur(10px)}
+    .dash-header .status-aktif::before{content:"● ";color:#00f5d4}
+    .dash-header .btn-logout{background:none;border:1px solid rgba(255,107,107,0.04);color:#ff6b6b;padding:5px 20px;border-radius:30px;font-size:9px;cursor:pointer;font-weight:600;transition:0.4s;letter-spacing:0.5px;backdrop-filter:blur(10px)}
+    .dash-header .btn-logout:hover{background:rgba(255,107,107,0.02);border-color:rgba(255,107,107,0.08)}
+    
+    .profile-section{display:flex;flex-direction:column;align-items:center;padding:14px 0 8px;flex-shrink:0;position:relative}
+    .profile-section .avatar-wrapper{width:80px;height:80px;flex-shrink:0;position:relative}
+    .profile-section .avatar-img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid rgba(0,245,212,0.04);background:linear-gradient(135deg,rgba(0,245,212,0.03),rgba(123,47,252,0.03));display:flex;align-items:center;justify-content:center;font-size:40px;color:rgba(255,255,255,0.03);transition:0.4s;box-shadow:0 0 80px rgba(0,245,212,0.01)}
+    .profile-section .avatar-img img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+    .profile-section .avatar-img .default-icon{font-size:40px;color:rgba(255,255,255,0.03)}
+    .profile-section .upload-btn{position:absolute;bottom:0;right:0;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#00f5d4,#7b2ffc);border:2px solid #06060e;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;cursor:pointer;box-shadow:0 2px 40px rgba(0,245,212,0.02);transition:0.4s}
+    .profile-section .upload-btn:hover{transform:scale(1.05)}
+    .profile-section .upload-btn input{position:absolute;opacity:0;width:100%;height:100%;cursor:pointer}
+    
+    .banner-wrapper{width:100%;padding:0 16px 10px;flex-shrink:0}
+    .banner-card{width:100%;aspect-ratio:16/9;border-radius:24px;overflow:hidden;position:relative;box-shadow:0 8px 60px rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.02)}
+    .banner-card .banner-img{width:100%;height:100%;object-fit:cover;display:block}
+    .banner-card .banner-overlay{position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(180deg,rgba(0,0,0,0.05) 0%,rgba(0,0,0,0.6) 100%);display:flex;flex-direction:column;align-items:center;justify-content:center}
+    .banner-card .banner-name{font-size:32px;font-weight:800;color:#fff;letter-spacing:5px;text-shadow:0 4px 60px rgba(0,0,0,0.4);z-index:1}
+    .banner-card .banner-role{font-size:12px;font-weight:600;letter-spacing:6px;text-transform:uppercase;margin-top:8px;z-index:1;text-shadow:0 4px 60px rgba(0,0,0,0.4)}
+    .banner-card .banner-role.dev{color:#00f5d4}
+    .banner-card .banner-role.member{color:#ffd700}
+    .banner-card .banner-sub{font-size:9px;color:rgba(255,255,255,0.2);letter-spacing:4px;margin-top:10px;z-index:1;text-shadow:0 4px 60px rgba(0,0,0,0.4);font-weight:500}
+    
+    .dash-scroll{flex:1;overflow-y:auto;padding:4px 18px 12px;-webkit-overflow-scrolling:touch}
+    
+    .account-card{background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.02);border-radius:22px;padding:22px;text-align:center;margin-bottom:14px;backdrop-filter:blur(20px);transition:0.4s}
+    .account-card:hover{border-color:rgba(0,245,212,0.02)}
+    .account-card .label{font-size:8px;color:rgba(255,255,255,0.04);text-transform:uppercase;letter-spacing:4px;margin-bottom:8px;font-weight:600}
+    .account-card .name{font-size:24px;font-weight:700;color:#fff;letter-spacing:2px}
+    .account-card .role-badge{display:inline-block;background:rgba(0,245,212,0.02);border:1px solid rgba(0,245,212,0.02);border-radius:30px;padding:4px 22px;font-size:9px;color:#00f5d4;margin-top:8px;backdrop-filter:blur(10px);font-weight:600}
+    .account-card .role-badge.member{color:#ffd700;background:rgba(255,215,0,0.01);border-color:rgba(255,215,0,0.02)}
+    .account-card .expiry{font-size:10px;color:rgba(255,255,255,0.04);margin-top:8px;font-weight:500}
+    .account-card .expiry span{color:rgba(255,255,255,0.08);font-weight:600}
+    
+    .stats-row{display:none;justify-content:space-around;padding:16px 0;border-top:1px solid rgba(255,255,255,0.01);border-bottom:1px solid rgba(255,255,255,0.01);margin-bottom:14px;flex-shrink:0}
+    .stats-row .item{text-align:center}
+    .stats-row .item .num{font-size:24px;font-weight:800;background:linear-gradient(135deg,#00f5d4,#7b2ffc);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .stats-row .item .lbl{font-size:7px;color:rgba(255,255,255,0.02);text-transform:uppercase;letter-spacing:2px;margin-top:4px;font-weight:600}
+    
+    .info-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-shrink:0}
+    .info-row .berita{font-size:9px;color:rgba(255,255,255,0.02);letter-spacing:1px;font-weight:500}
+    .info-row .berita span{color:rgba(255,255,255,0.06);font-weight:700}
+    
+    .pair-section{background:rgba(0,245,212,0.01);border:1px solid rgba(0,245,212,0.02);border-radius:20px;padding:18px;text-align:center;margin-bottom:14px;display:none;flex-shrink:0;backdrop-filter:blur(20px)}
+    .pair-section .label{font-size:8px;color:rgba(255,255,255,0.04);text-transform:uppercase;letter-spacing:3px;font-weight:600}
+    .pair-section .code{font-size:32px;font-weight:800;color:#00f5d4;letter-spacing:6px;margin-top:8px;font-family:monospace;text-shadow:0 0 60px rgba(0,245,212,0.02)}
+    .pair-section .note{font-size:8px;color:rgba(255,255,255,0.02);margin-top:8px;font-weight:500}
+    .pair-section .btn-row{display:flex;gap:10px;margin-top:12px}
+    .pair-section .btn-row button{flex:1;padding:12px;border:none;border-radius:14px;color:#fff;font-weight:700;font-size:11px;cursor:pointer;transition:0.4s;letter-spacing:2px}
+    .pair-section .btn-row button:hover{opacity:0.9;transform:scale(1.02)}
+    .pair-section .btn-row .btn-connect{background:linear-gradient(135deg,#00f5d4,#00c4a8);box-shadow:0 4px 40px rgba(0,245,212,0.02)}
+    .pair-section .btn-row .btn-hapus{background:linear-gradient(135deg,#ff6b6b,#ee0979);box-shadow:0 4px 40px rgba(255,107,107,0.02)}
+    .pair-section .btn-row button:disabled{opacity:0.1;cursor:not-allowed;transform:none}
+    
+    .sub{display:none;flex-direction:column;flex:1}
+    .sub.show{display:flex}
+    .sub .back{background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.01);color:rgba(255,255,255,0.1);padding:7px 22px;border-radius:30px;font-size:9px;cursor:pointer;margin-bottom:14px;align-self:flex-start;flex-shrink:0;transition:0.4s;letter-spacing:0.5px;backdrop-filter:blur(10px);font-weight:500}
+    .sub .back:hover{border-color:rgba(255,255,255,0.03);color:#fff;background:rgba(255,255,255,0.01)}
+    .sub .title{font-size:22px;font-weight:700;flex-shrink:0;letter-spacing:0.5px}
+    .sub .subtitle{font-size:10px;color:rgba(255,255,255,0.02);margin-bottom:14px;flex-shrink:0;letter-spacing:1px;font-weight:500}
+    .sub .page-content{flex:1;overflow-y:auto;padding-bottom:8px}
+    
+    .home-full{display:flex;flex-direction:column;gap:12px}
+    .home-full .stats-row{border:none;padding:0 0 10px 0;margin-bottom:0}
+    .home-full .info-card{background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.01);border-radius:18px;padding:18px;backdrop-filter:blur(20px);transition:0.4s}
+    .home-full .info-card:hover{border-color:rgba(0,245,212,0.01)}
+    .home-full .info-card .lbl{font-size:8px;color:rgba(255,255,255,0.02);text-transform:uppercase;letter-spacing:2px;font-weight:600}
+    .home-full .info-card .val{font-size:14px;font-weight:600;margin-top:6px}
+    
+    .chat-full{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px 0}
+    .chat-full .chat-avatar{width:92px;height:92px;border-radius:50%;background:linear-gradient(135deg,rgba(0,245,212,0.02),rgba(123,47,252,0.02));border:2px solid rgba(0,245,212,0.02);display:flex;align-items:center;justify-content:center;font-size:44px;color:rgba(255,255,255,0.02);box-shadow:0 0 80px rgba(0,245,212,0.01);overflow:hidden}
+    .chat-full .chat-avatar img{width:100%;height:100%;object-fit:cover}
+    .chat-full .name{font-size:26px;font-weight:700;letter-spacing:0.5px}
+    .chat-full .role-access{font-size:12px;color:#00f5d4;background:rgba(0,245,212,0.01);padding:8px 30px;border-radius:30px;border:1px solid rgba(0,245,212,0.02);backdrop-filter:blur(10px);font-weight:600}
+    .chat-full .role-access.member{color:#ffd700;background:rgba(255,215,0,0.01);border-color:rgba(255,215,0,0.02)}
+    .chat-full .status-text{font-size:10px;color:rgba(255,255,255,0.02);margin-top:8px;letter-spacing:0.5px;font-weight:500}
+    .chat-full .status-text span{color:#00f5d4;font-weight:600}
+    
+    .target-input{background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.01);border-radius:18px;padding:14px;margin-bottom:14px;flex-shrink:0;backdrop-filter:blur(20px)}
+    .target-input label{font-size:9px;color:rgba(255,255,255,0.04);text-transform:uppercase;letter-spacing:2px;display:block;margin-bottom:8px;font-weight:600}
+    .target-input input{width:100%;padding:16px 18px;background:rgba(0,0,0,0.2);border:1px solid rgba(255,255,255,0.01);border-radius:16px;color:#fff;font-size:14px;outline:none;transition:0.4s}
+    .target-input input:focus{border-color:rgba(0,245,212,0.02);background:rgba(0,0,0,0.3)}
+    .target-input .example{font-size:8px;color:rgba(255,255,255,0.01);margin-top:8px;letter-spacing:0.5px}
+    
+    .loading-bar{width:100%;height:3px;background:rgba(255,255,255,0.01);border-radius:6px;overflow:hidden;margin-bottom:14px;display:none}
+    .loading-bar .fill{width:0%;height:100%;background:linear-gradient(90deg,#00f5d4,#7b2ffc);border-radius:6px;transition:width 0.1s}
+    
+    .bug-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;flex-shrink:0}
+    .bug-card{background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.01);border-radius:18px;padding:18px 12px;text-align:center;cursor:pointer;transition:0.4s;opacity:0.2;pointer-events:none;backdrop-filter:blur(20px)}
+    .bug-card.active{opacity:1;pointer-events:auto}
+    .bug-card:hover{background:rgba(255,255,255,0.015);border-color:rgba(0,245,212,0.01)}
+    .bug-card .icon{font-size:30px;display:block;margin-bottom:4px}
+    .bug-card .name{font-size:11px;font-weight:600}
+    .bug-card .desc{font-size:8px;color:rgba(255,255,255,0.04);margin-top:4px;font-weight:500}
+    .bug-card.selected{border-color:rgba(0,245,212,0.06);background:rgba(0,245,212,0.01);box-shadow:0 0 60px rgba(0,245,212,0.01)}
+    .bug-card.selected .name{color:#00f5d4}
+    .bug-card .check{display:none;font-size:14px;color:#00f5d4;margin-left:4px}
+    .bug-card.selected .check{display:inline}
+    .bug-card.disabled{opacity:0.1;pointer-events:none;filter:grayscale(1)}
+    .bug-card .btn-row-card{display:flex;gap:6px;margin-top:10px}
+    .bug-card .btn-masuk{flex:1;padding:10px;border:none;border-radius:12px;background:linear-gradient(135deg,#00f5d4,#00c4a8);color:#fff;font-weight:700;font-size:10px;cursor:pointer;transition:0.4s;letter-spacing:1px;box-shadow:0 4px 40px rgba(0,245,212,0.01)}
+    .bug-card .btn-masuk:hover{opacity:0.9;transform:scale(1.02)}
+    .bug-card .btn-masuk:disabled{opacity:0.1;cursor:not-allowed;transform:none}
+    .bug-card .btn-reset-card{flex:1;padding:10px;border:none;border-radius:12px;background:linear-gradient(135deg,#ff6b6b,#ee0979);color:#fff;font-weight:700;font-size:10px;cursor:pointer;transition:0.4s;letter-spacing:1px;box-shadow:0 4px 40px rgba(255,107,107,0.01)}
+    .bug-card .btn-reset-card:hover{opacity:0.9;transform:scale(1.02)}
+    .bug-card .btn-reset-card:disabled{opacity:0.1;cursor:not-allowed;transform:none}
+    
+    .btn-action{width:100%;padding:18px;border:none;border-radius:18px;color:#fff;font-weight:700;font-size:14px;cursor:pointer;letter-spacing:2.5px;flex-shrink:0;transition:0.4s;position:relative;overflow:hidden}
+    .btn-action::after{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle,transparent 30%,rgba(255,255,255,0.01) 70%);pointer-events:none}
+    .btn-action:hover{opacity:0.92;transform:scale(1.01)}
+    .btn-action.attack{background:linear-gradient(135deg,#ff6b6b,#ee0979);box-shadow:0 4px 60px rgba(255,107,107,0.02)}
+    .btn-action:disabled{opacity:0.08;cursor:not-allowed;transform:none}
+    
+    .success-msg{background:rgba(0,245,212,0.01);border:1px solid rgba(0,245,212,0.02);border-radius:18px;padding:18px;text-align:center;margin-top:14px;display:none;flex-shrink:0;backdrop-filter:blur(20px)}
+    .success-msg .icon{font-size:34px;display:block}
+    .success-msg .text{font-size:14px;font-weight:700;color:#00f5d4;margin-top:6px}
+    .success-msg .target{font-size:11px;color:rgba(255,255,255,0.04);margin-top:6px;font-weight:500}
+    
+    .info-card{background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.01);border-radius:18px;padding:16px 18px;margin-bottom:8px;backdrop-filter:blur(20px)}
+    .info-card .lbl{font-size:8px;color:rgba(255,255,255,0.02);text-transform:uppercase;letter-spacing:2px;font-weight:600}
+    .info-card .val{font-size:14px;font-weight:600;margin-top:6px}
+    .rules{list-style:none;padding:0}
+    .rules li{padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.005);font-size:11px;display:flex;gap:8px;color:rgba(255,255,255,0.2);font-weight:500}
+    .rules li:last-child{border-bottom:none}
+    .rules li .n{color:#00f5d4;font-weight:700}
+    
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .card{background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.01);border-radius:18px;padding:18px 12px;text-align:center;cursor:pointer;transition:0.4s;backdrop-filter:blur(20px)}
+    .card:hover{background:rgba(255,255,255,0.015);border-color:rgba(0,245,212,0.01)}
+    .card .icon{font-size:30px;display:block}
+    .card .name{font-size:10px;font-weight:500;margin-top:8px}
+    .card .desc{font-size:7px;color:rgba(255,255,255,0.02);margin-top:4px}
+    
+    .create-form{background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.01);border-radius:20px;padding:20px;margin-bottom:14px;backdrop-filter:blur(20px)}
+    .create-form .form-title{font-size:15px;font-weight:700;margin-bottom:14px;text-align:center;color:#00f5d4;letter-spacing:1px}
+    .create-form .input-group{margin-bottom:10px}
+    .create-form .input-group label{font-size:8px;color:rgba(255,255,255,0.04);text-transform:uppercase;letter-spacing:2px;display:block;margin-bottom:6px;font-weight:600}
+    .create-form .input-group input,.create-form .input-group select{width:100%;padding:14px 16px;background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.01);border-radius:16px;color:#fff;font-size:13px;outline:none;transition:0.4s}
+    .create-form .input-group input:focus,.create-form .input-group select:focus{border-color:rgba(0,245,212,0.02)}
+    .create-form .input-group select option{background:#0a0a18;color:#fff}
+    .btn-create{width:100%;padding:16px;border:none;border-radius:16px;background:linear-gradient(135deg,#00f5d4,#7b2ffc);color:#fff;font-weight:700;font-size:13px;cursor:pointer;transition:0.4s;letter-spacing:2px;box-shadow:0 4px 40px rgba(0,245,212,0.01)}
+    .btn-create:hover{opacity:0.92;transform:scale(1.01)}
+    
+    .change-pw-form{background:rgba(255,215,0,0.01);border:1px solid rgba(255,215,0,0.02);border-radius:20px;padding:20px;margin-bottom:14px;backdrop-filter:blur(20px)}
+    .change-pw-form .form-title{font-size:15px;font-weight:700;margin-bottom:14px;text-align:center;color:#ffd700;letter-spacing:1px}
+    .change-pw-form .input-group{margin-bottom:10px}
+    .change-pw-form .input-group label{font-size:8px;color:rgba(255,255,255,0.04);text-transform:uppercase;letter-spacing:2px;display:block;margin-bottom:6px;font-weight:600}
+    .change-pw-form .input-group input{width:100%;padding:14px 16px;background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.01);border-radius:16px;color:#fff;font-size:13px;outline:none;transition:0.4s}
+    .change-pw-form .input-group input:focus{border-color:rgba(255,215,0,0.04)}
+    .btn-change-pw{width:100%;padding:16px;border:none;border-radius:16px;background:linear-gradient(135deg,#ffd700,#f5a623);color:#111;font-weight:700;font-size:13px;cursor:pointer;transition:0.4s;letter-spacing:2px;box-shadow:0 4px 40px rgba(255,215,0,0.01)}
+    .btn-change-pw:hover{opacity:0.92;transform:scale(1.01)}
+    
+    .user-list-container{display:none;margin-top:14px}
+    .user-list-container .list-title{font-size:9px;color:rgba(255,255,255,0.04);text-transform:uppercase;letter-spacing:2px;margin-bottom:10px;font-weight:600}
+    .user-item{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.01);border-radius:14px;margin-bottom:6px;backdrop-filter:blur(20px);transition:0.4s;flex-wrap:wrap;gap:4px}
+    .user-item:hover{border-color:rgba(0,245,212,0.01)}
+    .user-item .u-name{font-size:12px;font-weight:600;min-width:60px}
+    .user-item .u-role{font-size:8px;padding:3px 14px;border-radius:30px;background:rgba(0,245,212,0.01);border:1px solid rgba(0,245,212,0.01);color:#00f5d4;font-weight:600}
+    .user-item .u-role.member{color:#ffd700;background:rgba(255,215,0,0.01);border-color:rgba(255,215,0,0.01)}
+    .user-item .u-exp{font-size:8px;color:rgba(255,255,255,0.04);padding:3px 12px;border-radius:30px;background:rgba(255,255,255,0.005);border:1px solid rgba(255,255,255,0.005);font-weight:500}
+    .user-item .u-pw{font-size:8px;color:#00f5d4;padding:3px 12px;border-radius:30px;background:rgba(0,245,212,0.005);border:1px solid rgba(0,245,212,0.005);font-family:monospace;display:none;font-weight:600}
+    .user-item .u-pw.show{display:inline-block}
+    .user-item .u-del{background:none;border:none;color:#ff6b6b;cursor:pointer;font-size:14px;padding:0 4px;transition:0.4s;opacity:0.2;font-weight:700}
+    .user-item .u-del:hover{opacity:1;color:#ff4444}
+    .user-item .u-view-btn{background:none;border:1px solid rgba(0,245,212,0.01);color:#00f5d4;padding:3px 12px;border-radius:20px;font-size:8px;cursor:pointer;transition:0.4s;opacity:0.2;font-weight:600}
+    .user-item .u-view-btn:hover{opacity:1;border-color:rgba(0,245,212,0.03)}
+    .user-item .u-view-btn:disabled{opacity:0.03;cursor:not-allowed}
+    
+    .footer-menu{display:flex;justify-content:space-around;padding:14px 0 20px;border-top:1px solid rgba(255,255,255,0.01);flex-shrink:0;background:rgba(6,6,14,0.5);backdrop-filter:blur(30px)}
+    .footer-menu .item{text-align:center;cursor:pointer;padding:6px 10px;border-radius:14px;transition:0.4s;flex:1;max-width:60px}
+    .footer-menu .item:hover{background:rgba(255,255,255,0.01)}
+    .footer-menu .item .icon{font-size:20px;display:block;filter:grayscale(0.8);transition:0.4s}
+    .footer-menu .item .lbl{font-size:7px;color:rgba(255,255,255,0.02);text-transform:uppercase;letter-spacing:1.5px;margin-top:4px;transition:0.4s;font-weight:600}
+    .footer-menu .item.active .lbl{color:#00f5d4}
+    .footer-menu .item.active .icon{filter:grayscale(0);filter:drop-shadow(0 0 30px rgba(0,245,212,0.01))}
+    .footer-menu .item.active{background:rgba(0,245,212,0.005);border-radius:14px}
+    
+    .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:rgba(6,6,14,0.95);backdrop-filter:blur(40px);padding:14px 36px;border-radius:40px;font-size:12px;border:1px solid rgba(0,245,212,0.02);color:#00f5d4;display:none;z-index:999;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 10px 80px rgba(0,0,0,0.5);letter-spacing:0.5px;font-weight:600}
+    
+    @media(max-width:400px){.brand .logo{font-size:50px}.brand h1{font-size:24px}.profile-section .avatar-wrapper{width:62px;height:62px}.profile-section .avatar-img{font-size:30px}.banner-card .banner-name{font-size:22px}.account-card .name{font-size:20px}.chat-full .chat-avatar{width:74px;height:74px;font-size:36px}.chat-full .name{font-size:22px}.dash-header .status-aktif{font-size:7px;padding:3px 12px}.dash-header .btn-logout{font-size:7px;padding:3px 12px}.bug-grid,.grid2{gap:6px}.footer-menu .item .icon{font-size:17px}.footer-menu .item .lbl{font-size:6px}.user-item{flex-wrap:wrap}}
+  </style>
+</head>
+<body>
+
+  <div class="bg-glow"></div>
+  <div class="app">
+
+    <!-- STATUS BAR -->
+    <div class="status-bar">
+      <span class="left">✦ DRAKON SKY</span>
+      <span class="right"><span class="dot"></span>ONLINE</span>
+    </div>
+
+    <!-- ===== LOGIN ===== -->
+    <div id="login">
+      <div class="foto-bg">
+        <img src="https://i.ibb.co.com/GfGypZdH/IMG-20260703-140310-539.jpg" alt="background" loading="lazy">
+        <div class="overlay"></div>
+      </div>
+
+      <div class="brand">
+        <span class="logo">💥</span>
+        <h1>ᎠᎡᎪᏀϴΝՏ ՏᏦᎽ</h1>
+        <div class="sub">Advanced Security Panel</div>
+        <div class="badge">✦ BUILD 2.0 ✦</div>
+      </div>
+
+      <div class="input-group">
+        <label>USERNAME</label>
+        <input type="text" id="userInput" placeholder="Masukkan username">
+      </div>
+      <div class="input-group">
+        <label>PASSWORD</label>
+        <input type="password" id="passInput" placeholder="Masukkan password">
+      </div>
+
+      <button class="btn-login" onclick="login()">→ SIGN IN</button>
+
+      <div id="err" class="error-msg">
+        ❌ Username atau password salah!<br>
+        <a href="https://t.me/kykedua" target="_blank">⚠️ SALAH BEGO SANA BUY AKSES KE @kykedua</a>
+      </div>
+
+      <div class="login-footer">
+        <span onclick="toast('🔐 Secure connection established')">🔒 Secure</span>
+        <span onclick="toast('⚡ Fast & reliable')">⚡ Fast</span>
+        <span onclick="toast('🛡️ Trusted platform')">🛡️ Trusted</span>
+      </div>
+    </div>
+
+    <!-- ===== DASHBOARD ===== -->
+    <div id="dash">
+      <div class="dash-header">
+        <span class="status-aktif">AKTIF</span>
+        <button class="btn-logout" onclick="logout()">• LOG OUT</button>
+      </div>
+
+      <!-- FOTO PROFIL -->
+      <div class="profile-section">
+        <div class="avatar-wrapper">
+          <div class="avatar-img" id="avatarContainer">
+            <span class="default-icon" id="defaultIcon">👤</span>
+            <img id="profileImage" style="display:none;" alt="foto profil">
+          </div>
+          <label class="upload-btn" title="Ubah foto profil">
+            📷
+            <input type="file" id="uploadPhoto" accept="image/*" onchange="uploadProfilePhoto(event)">
+          </label>
+        </div>
+      </div>
+
+      <div class="dash-scroll">
+        <div class="banner-wrapper">
+          <div class="banner-card">
+            <img src="https://files.catbox.moe/dfhm4i.jpg" alt="banner" class="banner-img" id="bannerImg" onerror="this.style.display='none'">
+            <div class="banner-overlay">
+              <div class="banner-name" id="bannerName">KYKEDUA</div>
+              <div class="banner-role dev" id="bannerRole">✦ DEVELOPER</div>
+              <div class="banner-sub">● ACTIVE CONNECTIONS</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="account-card">
+          <div class="label">ACCOUNT MANAGER</div>
+          <div class="name" id="accName">ZSNZ</div>
+          <div class="role-badge" id="accRole">✦ DEVELOPER</div>
+          <div class="expiry">TANGGAL HAB. <span>2299-09-07</span></div>
+        </div>
+
+        <div class="stats-row" id="statsRow">
+          <div class="item"><div class="num" id="totalUsersNum">3</div><div class="lbl">Total Users</div></div>
+          <div class="item"><div class="num">0</div><div class="lbl">Active Connections</div></div>
+          <div class="item"><div class="num">2299</div><div class="lbl">Masa Aktif</div></div>
+        </div>
+
+        <div class="info-row"><div class="berita">BERITA <span>2 Artikel</span></div></div>
+
+        <div id="pairSection" class="pair-section">
+          <div class="label">📌 PAIR CODE</div>
+          <div class="code">DRAGONS2</div>
+          <div class="note">Gunakan kode ini untuk pairing WhatsApp</div>
+          <div class="btn-row">
+            <button class="btn-connect" id="btnConnect" onclick="connectWhatsapp()">• CONNECT</button>
+            <button class="btn-hapus" id="btnHapus" onclick="hapusWhatsapp()">🗑️ HAPUS</button>
+          </div>
+        </div>
+
+        <!-- HOME -->
+        <div id="page-home" class="sub show">
+          <button class="back" onclick="hideAll()">← BACK</button>
+          <div class="title">🏠 HOME</div>
+          <div class="subtitle">Dashboard utama — status & aktivitas</div>
+          <div class="page-content">
+            <div class="home-full">
+              <div class="stats-row">
+                <div class="item"><div class="num">12</div><div class="lbl">Online</div></div>
+                <div class="item"><div class="num">3</div><div class="lbl">Alert</div></div>
+                <div class="item"><div class="num">190ms</div><div class="lbl">Ping</div></div>
+              </div>
+              <div class="info-card"><div class="lbl">Server Status</div><div class="val" style="color:#00f5d4;font-weight:700;">● ONLINE</div></div>
+              <div class="info-card"><div class="lbl">Protected by</div><div class="val" style="background:linear-gradient(135deg,#00f5d4,#7b2ffc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:700;">ᎠᎡᎪᏀϴΝՏ ՏᏦᎽ Security</div></div>
+              <div class="info-card"><div class="lbl">Last Activity</div><div class="val" style="color:rgba(255,255,255,0.04);font-size:11px;font-weight:500;">Today, 10:32 PM</div></div>
+              <div class="info-card"><div class="lbl">Device</div><div class="val" style="color:rgba(255,255,255,0.04);font-size:11px;font-weight:500;">Chrome • Android</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CHAT -->
+        <div id="page-chat" class="sub">
+          <button class="back" onclick="hideAll()">← BACK</button>
+          <div class="title">💬 CHAT</div>
+          <div class="subtitle">Profil & akses</div>
+          <div class="page-content" style="display:flex;align-items:center;justify-content:center;min-height:200px;">
+            <div class="chat-full">
+              <div class="chat-avatar" id="chatAvatarContainer">👤</div>
+              <div class="name" id="chatName" style="font-weight:700;">@kykedua</div>
+              <div class="role-access" id="chatRole" style="font-weight:600;">✦ ROLE AKSES: DEVELOPER</div>
+              <div class="status-text">Status: <span style="font-weight:600;">Online</span> • Aktif sejak 2024</div>
+              <div class="status-text" style="font-size:8px;color:rgba(255,255,255,0.005);font-weight:500;">Terakhir login: hari ini</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BUG -->
+        <div id="page-bug" class="sub">
+          <button class="back" onclick="hideAll()">← BACK</button>
+          <div class="title">🐛 BUG</div>
+          <div class="subtitle">Pilih exploit / bug yang tersedia</div>
+          <div class="page-content">
+            <div class="target-input">
+              <label>📱 NOMOR TARGET</label>
+              <input type="text" id="targetNumber" placeholder="628xxxxxxxxx" oninput="validateNumber(this)">
+              <div class="example">Contoh: 628123456789 (62 + nomor) • Hanya ANGKA!</div>
+            </div>
+            <div class="loading-bar" id="loadingBar">
+              <div class="fill" id="loadingFill"></div>
+            </div>
+            <div class="bug-grid">
+              <div class="bug-card" id="bugWhatsapp" data-bug="WHATSAPP SENDER">
+                <span class="icon">📲</span>
+                <div class="name">WHATSAPP SENDER <span class="check">✅</span></div>
+                <div class="desc">Kirim pesan massal</div>
+                <div class="btn-row-card">
+                  <button class="btn-masuk" id="btnMasuk" onclick="event.stopPropagation(); startWhatsappFlow()" style="font-weight:600;">🔑 MASUK</button>
+                  <button class="btn-reset-card" id="btnResetCard" onclick="event.stopPropagation(); hapusWhatsapp()" style="font-weight:600;">🗑️ HAPUS</button>
+                </div>
+              </div>
+              <div class="bug-card disabled" id="bugFc" data-bug="FC CLICK" onclick="selectBug(this)">
+                <span class="icon">👆</span>
+                <div class="name">FC CLICK <span class="check">✅</span></div>
+                <div class="desc">ID: blankforce</div>
+              </div>
+              <div class="bug-card disabled" id="bugDelay" data-bug="DELAY" onclick="selectBug(this)">
+                <span class="icon">⏳</span>
+                <div class="name">DELAY <span class="check">✅</span></div>
+                <div class="desc">ID: buldo</div>
+              </div>
+              <div class="bug-card disabled" id="bugCombo" data-bug="COMBO" onclick="selectBug(this)">
+                <span class="icon">💥</span>
+                <div class="name">COMBO <span class="check">✅</span></div>
+                <div class="desc">ID: crashno</div>
+              </div>
+            </div>
+            <button class="btn-action attack" id="actionBtn" onclick="executeAction()" disabled>⚔️ ATTACK</button>
+            <div id="successMsg" class="success-msg">
+              <span class="icon">✅</span>
+              <div class="text">SUCCESS!</div>
+              <div class="target" id="successTarget">Target: 628xxxxxxxxx</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- INFO -->
+        <div id="page-info" class="sub">
+          <button class="back" onclick="hideAll()">← BACK</button>
+          <div class="title">ℹ️ INFO</div>
+          <div class="subtitle">Informasi akun & aturan</div>
+          <div class="page-content">
+            <div class="info-card"><div class="lbl">ACCOUNT</div><div class="val" id="infoAccount" style="font-weight:700;">@kykedua</div></div>
+            <div class="info-card"><div class="lbl">ROLE</div><div class="val" id="infoRole" style="color:#00f5d4;font-weight:700;">DEVELOPER</div></div>
+            <div class="info-card"><div class="lbl">Tanggal Habis</div><div class="val" style="font-weight:600;">2299-09-07</div></div>
+            <div style="margin-top:14px;font-weight:700;font-size:14px;">📜 RULES</div>
+            <ul class="rules" style="margin-top:6px;">
+              <li><span class="n">1.</span> Larangan Barter Akun</li>
+              <li><span class="n">2.</span> Larangan Membagikan Akun</li>
+              <li><span class="n">3.</span> Larangan Menjual Akun</li>
+              <li><span class="n">4.</span> Tidak Ada Refund</li>
+              <li><span class="n">5.</span> Gunakan Dengan Bijak</li>
+              <li><span class="n">6.</span> Patuh Pada Developer</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- RAT -->
+        <div id="page-rat" class="sub">
+          <button class="back" onclick="hideAll()">← BACK</button>
+          <div class="title">🖥️ RAT</div>
+          <div class="subtitle">Remote Access Tools</div>
+          <div class="page-content">
+            <div class="grid2">
+              <div class="card" onclick="toast('🖥️ SCREEN CAPTURE diaktifkan')"><span class="icon">📸</span><div class="name">SCREEN CAPTURE</div></div>
+              <div class="card" onclick="toast('🖥️ KEYLOGGER diaktifkan')"><span class="icon">⌨️</span><div class="name">KEYLOGGER</div></div>
+              <div class="card" onclick="toast('🖥️ FILE MANAGER dibuka')"><span class="icon">📁</span><div class="name">FILE MANAGER</div></div>
+              <div class="card" onclick="toast('🖥️ CAMERA ACCESS diaktifkan')"><span class="icon">📷</span><div class="name">CAMERA</div></div>
+              <div class="card" onclick="toast('🖥️ MICROPHONE diaktifkan')"><span class="icon">🎤</span><div class="name">MICROPHONE</div></div>
+              <div class="card" onclick="toast('🖥️ LOCATION TRACKER diaktifkan')"><span class="icon">📍</span><div class="name">LOCATION</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CREATE -->
+        <div id="page-create" class="sub">
+          <button class="back" onclick="hideAll()">← BACK</button>
+          <div class="title">🔑 CREATE & UBAH PASSWORD</div>
+          <div class="subtitle">Kelola akun & keamanan password</div>
+          <div class="page-content">
+            
+            <div id="createFormContainer" class="create-form" style="display:none;">
+              <div class="form-title">📝 FORM BUAT AKUN</div>
+              <div class="input-group"><label>USERNAME</label><input type="text" id="newUser" placeholder="Masukkan username"></div>
+              <div class="input-group"><label>PASSWORD</label><input type="text" id="newPass" placeholder="Masukkan password"></div>
+              <div class="input-group"><label>ROLE</label><select id="newRole"><option value="MEMBER">MEMBER</option><option value="DEVELOPER">DEVELOPER</option></select></div>
+              <div class="input-group">
+                <label>DURASI AKTIF</label>
+                <select id="newDuration">
+                  <option value="1">1 Hari</option>
+                  <option value="3">3 Hari</option>
+                  <option value="7" selected>7 Hari</option>
+                  <option value="14">14 Hari</option>
+                  <option value="30">30 Hari</option>
+                  <option value="0">♾️ Permanen</option>
+                </select>
+              </div>
+              <button class="btn-create" onclick="createAccount()">➕ BUAT AKUN</button>
+            </div>
+
+            <div class="change-pw-form">
+              <div class="form-title">🔐 UBAH PASSWORD</div>
+              <div class="input-group">
+                <label>USERNAME</label>
+                <input type="text" id="changeUser" placeholder="Username yang mau diganti passwordnya">
+              </div>
+              <div class="input-group">
+                <label>PASSWORD BARU</label>
+                <input type="password" id="newPassChange" placeholder="Masukkan password baru (minimal 3 karakter)">
+              </div>
+              <button class="btn-change-pw" onclick="changePassword()">🔑 UBAH PASSWORD</button>
+              <div style="text-align:center;margin-top:10px;font-size:8px;color:rgba(255,255,255,0.02);font-weight:500;">
+                ⚠️ Password akan langsung berubah, tanpa verifikasi password lama
+              </div>
+            </div>
+
+            <div id="userListContainer" class="user-list-container"></div>
+          </div>
+        </div>
+
+      </div><!-- end dash-scroll -->
+
+      <!-- FOOTER MENU -->
+      <div class="footer-menu">
+        <div class="item active" onclick="showPage('home')">
+          <span class="icon">🏠</span>
+          <span class="lbl">HOME</span>
+        </div>
+        <div class="item" onclick="showPage('chat')">
+          <span class="icon">💬</span>
+          <span class="lbl">CHAT</span>
+        </div>
+        <div class="item" onclick="showPage('bug')">
+          <span class="icon">🐛</span>
+          <span class="lbl">BUG</span>
+        </div>
+        <div class="item" onclick="showPage('info')">
+          <span class="icon">ℹ️</span>
+          <span class="lbl">INFO</span>
+        </div>
+        <div class="item" onclick="showPage('rat')">
+          <span class="icon">🖥️</span>
+          <span class="lbl">RAT</span>
+        </div>
+        <div class="item" onclick="showPage('create')" id="createMenu">
+          <span class="icon">🔑</span>
+          <span class="lbl">CREATE</span>
+        </div>
+      </div>
+
+    </div><!-- end dash -->
+  </div><!-- end app -->
+
+  <!-- TOAST -->
+  <div id="toast" class="toast">📡</div>
+
+  <script>
+    // ================================================
+    // 1. DATA AKUN + FOTO PROFIL
+    // ================================================
+    const STORAGE_KEY = 'drakon_users';
+    const AVATAR_PREFIX = 'drakon_avatar_';
+    
+    const DEFAULT_USERS = {
+      "kykedua": { password: "123", role: "DEVELOPER", expiry: null },
+      "fadil": { password: "iky", role: "MEMBER", expiry: null },
+      "member": { password: "kontol", role: "MEMBER", expiry: null }
+    };
+
+    function getDefaultUsers() {
+      return JSON.parse(JSON.stringify(DEFAULT_USERS));
+    }
+
+    function loadUsers() {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        try {
+          const parsed = JSON.parse(stored);
+          if (!parsed.kykedua) {
+            parsed.kykedua = { password: "123", role: "DEVELOPER", expiry: null };
+          } else {
+            parsed.kykedua.expiry = null;
+          }
+          Object.keys(parsed).forEach(key => {
+            if (parsed[key].expiry === undefined) {
+              parsed[key].expiry = null;
+            }
+            if (parsed[key].expiry !== null) {
+              parsed[key].expiry = Number(parsed[key].expiry);
+            }
+          });
+          return parsed;
+        } catch (e) {
+          console.error('Load users error:', e);
+          return getDefaultUsers();
+        }
+      }
+      const defaults = getDefaultUsers();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(defaults));
+      return defaults;
+    }
+
+    function saveUsers(users) {
+      if (!users.kykedua) {
+        users.kykedua = { password: "123", role: "DEVELOPER", expiry: null };
+      } else {
+        users.kykedua.expiry = null;
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+      updateTotalUsers();
+    }
+
+    // ================================================
+    // 2. FOTO PROFIL
+    // ================================================
+    function getAvatarKey(username) {
+      return AVATAR_PREFIX + username;
+    }
+
+    function loadAvatarForUser(username) {
+      if (!username) return null;
+      const key = getAvatarKey(username);
+      const stored = localStorage.getItem(key);
+      if (stored) {
+        try {
+          const data = JSON.parse(stored);
+          return data.imageData || null;
+        } catch (e) { return null; }
+      }
+      return null;
+    }
+
+    function saveAvatarForUser(username, imageData) {
+      if (!username) return;
+      const key = getAvatarKey(username);
+      localStorage.setItem(key, JSON.stringify({ imageData, timestamp: Date.now() }));
+    }
+
+    function applyAvatarForUser(username) {
+      const img = document.getElementById('profileImage');
+      const defaultIcon = document.getElementById('defaultIcon');
+      const chatAvatar = document.getElementById('chatAvatarContainer');
+      
+      if (!username) {
+        img.style.display = 'none';
+        defaultIcon.style.display = 'block';
+        chatAvatar.innerHTML = '👤';
+        return;
+      }
+      
+      const imageData = loadAvatarForUser(username);
+      if (imageData) {
+        img.src = imageData;
+        img.style.display = 'block';
+        defaultIcon.style.display = 'none';
+        chatAvatar.innerHTML = `<img src="${imageData}" alt="foto">`;
+      } else {
+        img.style.display = 'none';
+        defaultIcon.style.display = 'block';
+        chatAvatar.innerHTML = '👤';
+      }
+    }
+
+    function uploadProfilePhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (!currentUser) {
+        toast('❌ Login dulu!');
+        return;
+      }
+      
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const imageData = e.target.result;
+        saveAvatarForUser(currentUser, imageData);
+        applyAvatarForUser(currentUser);
+        toast('📸 Foto profil berhasil diubah!');
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    // ================================================
+    // 3. FUNGSI LAINNYA
+    // ================================================
+    let USERS = loadUsers();
+    let currentUser = null;
+    let currentRole = null;
+
+    function isExpired(user) {
+      if (!user) return true;
+      if (user.expiry === null || user.expiry === undefined) return false;
+      if (user.expiry === Infinity) return false;
+      return user.expiry < Date.now();
+    }
+
+    function updateTotalUsers() {
+      const total = Object.keys(USERS).length;
+      const el = document.getElementById('totalUsersNum');
+      if (el) el.textContent = total;
+    }
+
+    // ================================================
+    // 4. RENDER USER LIST
+    // ================================================
+    function renderUserList() {
+      const container = document.getElementById('userListContainer');
+      if (!container) return;
+      
+      const isDev = currentRole === 'DEVELOPER';
+      
+      const createForm = document.getElementById('createFormContainer');
+      if (createForm) {
+        createForm.style.display = isDev ? 'block' : 'none';
+      }
+      
+      if (!isDev) {
+        container.style.display = 'none';
+        container.innerHTML = '';
+        return;
+      }
+      
+      container.style.display = 'block';
+      
+      const keys = Object.keys(USERS);
+      if (keys.length === 0) {
+        container.innerHTML = '<div style="text-align:center;font-size:10px;color:rgba(255,255,255,0.02);padding:12px 0;">Belum ada akun</div>';
+        return;
+      }
+      
+      let html = '<div class="list-title">📋 DAFTAR AKUN TERSIMPAN</div>';
+      const now = Date.now();
+      keys.forEach(u => {
+        const user = USERS[u];
+        const role = user.role || 'MEMBER';
+        const isUserDev = role === 'DEVELOPER';
+        const expiry = user.expiry;
+        let expiryText = '♾️ Permanen';
+        if (expiry !== null && expiry !== undefined) {
+          const remaining = Math.max(0, Math.floor((expiry - now) / 1000 / 60 / 60 / 24));
+          expiryText = remaining + 'd';
+          if (remaining <= 0) expiryText = '⏰ EXPIRED';
+        }
+        const canViewPw = isDev && u !== 'kykedua';
+        const pwDisplay = (canViewPw && user.password) ? user.password : '••••••';
+        html += `
+          <div class="user-item">
+            <span class="u-name">${u}</span>
+            <span class="u-role ${isUserDev ? '' : 'member'}">${role}</span>
+            <span class="u-exp">${expiryText}</span>
+            <span class="u-pw" id="pw_${u}">${pwDisplay}</span>
+            <button class="${canViewPw ? 'u-view-btn' : 'u-view-btn disabled'}" onclick="togglePw('${u}')" ${canViewPw ? '' : 'disabled'}>👁️</button>
+            <button class="u-del" onclick="deleteUser('${u}')">✕</button>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+      updateTotalUsers();
+    }
+
+    let pwVisible = {};
+
+    function togglePw(username) {
+      const el = document.getElementById('pw_' + username);
+      if (!el) return;
+      const user = USERS[username];
+      if (!user) return;
+      
+      if (pwVisible[username]) {
+        el.classList.remove('show');
+        pwVisible[username] = false;
+        toast('🔒 Password disembunyikan');
+      } else {
+        el.textContent = user.password || '••••••';
+        el.classList.add('show');
+        pwVisible[username] = true;
+        toast('🔓 Password ' + username + ': ' + user.password);
+      }
+    }
+
+    // ================================================
+    // 5. CREATE / DELETE / CHANGE PASSWORD
+    // ================================================
+    function createAccount() {
+      const username = document.getElementById('newUser').value.trim().toLowerCase();
+      const password = document.getElementById('newPass').value.trim();
+      const role = document.getElementById('newRole').value;
+      const durationDays = parseInt(document.getElementById('newDuration').value);
+
+      if (!username) { toast('❌ Username tidak boleh kosong!'); return; }
+      if (!password) { toast('❌ Password tidak boleh kosong!'); return; }
+      if (USERS[username]) { toast('❌ Username sudah ada!'); return; }
+      if (username === 'kykedua') { toast('❌ Tidak bisa buat akun kykedua!'); return; }
+
+      let expiry = null;
+      if (durationDays > 0) {
+        expiry = Date.now() + (durationDays * 24 * 60 * 60 * 1000);
+      }
+
+      USERS[username] = { password, role, expiry };
+      saveUsers(USERS);
+      document.getElementById('newUser').value = '';
+      document.getElementById('newPass').value = '';
+      toast('✅ Akun ' + username + ' dibuat! Durasi: ' + (durationDays > 0 ? durationDays + ' hari' : 'Permanen'));
+    }
+
+    function deleteUser(username) {
+      if (username === 'kykedua') { toast('❌ Tidak bisa hapus akun utama!'); return; }
+      if (!confirm('Hapus akun ' + username + '?')) return;
+      delete USERS[username];
+      saveUsers(USERS);
+      toast('🗑️ Akun ' + username + ' dihapus!');
+    }
+
+    function changePassword() {
+      const username = document.getElementById('changeUser').value.trim().toLowerCase();
+      const newPass = document.getElementById('newPassChange').value.trim();
+
+      if (!username) { toast('❌ Masukkan username!'); return; }
+      if (!newPass) { toast('❌ Masukkan password baru!'); return; }
+      if (newPass.length < 3) { toast('❌ Password baru minimal 3 karakter!'); return; }
+      if (!USERS[username]) { toast('❌ Username tidak ditemukan!'); return; }
+
+      USERS[username].password = newPass;
+      saveUsers(USERS);
+      document.getElementById('changeUser').value = '';
+      document.getElementById('newPassChange').value = '';
+      
+      if (username === currentUser) {
+        toast('✅ Password ' + username + ' berhasil diubah! Silakan login ulang dengan password baru.');
+      } else {
+        toast('✅ Password untuk ' + username + ' berhasil diubah!');
+      }
+      
+      renderUserList();
+    }
+
+    // ================================================
+    // 6. CLEANUP EXPIRED
+    // ================================================
+    function cleanupExpiredAccounts() {
+      const now = Date.now();
+      let changed = false;
+      Object.keys(USERS).forEach(username => {
+        if (username === 'kykedua') return;
+        const user = USERS[username];
+        if (user.expiry !== null && user.expiry !== undefined && user.expiry < now) {
+          delete USERS[username];
+          changed = true;
+        }
+      });
+      if (changed) {
+        saveUsers(USERS);
+      }
+    }
+    setInterval(cleanupExpiredAccounts, 10000);
+
+    // ================================================
+    // 7. LOGIN / LOGOUT
+    // ================================================
+    function login() {
+      const u = document.getElementById('userInput').value.trim().toLowerCase();
+      const p = document.getElementById('passInput').value.trim();
+      const err = document.getElementById('err');
+
+      USERS = loadUsers();
+      cleanupExpiredAccounts();
+
+      if (USERS[u] && USERS[u].password === p) {
+        if (u !== 'kykedua' && isExpired(USERS[u])) {
+          delete USERS[u];
+          saveUsers(USERS);
+          err.style.display = 'block';
+          err.innerHTML = '❌ Akun sudah kadaluarsa!<br><a href="https://t.me/kykedua" target="_blank">⚠️ Beli akses baru ke @kykedua</a>';
+          return;
+        }
+
+        currentUser = u;
+        currentRole = USERS[u].role;
+        const isDev = currentRole === 'DEVELOPER';
+        err.style.display = 'none';
+        document.getElementById('login').style.display = 'none';
+        document.getElementById('dash').style.display = 'flex';
+        
+        document.getElementById('bannerName').textContent = u.toUpperCase();
+        const br = document.getElementById('bannerRole');
+        br.textContent = '✦ ' + currentRole;
+        br.className = 'banner-role' + (isDev ? ' dev' : ' member');
+        
+        document.getElementById('accName').textContent = u.toUpperCase();
+        const ar = document.getElementById('accRole');
+        ar.textContent = '✦ ' + currentRole;
+        ar.className = 'role-badge' + (isDev ? '' : ' member');
+        
+        document.getElementById('chatName').textContent = '@' + u;
+        const cr = document.getElementById('chatRole');
+        cr.textContent = '✦ ROLE AKSES: ' + currentRole.toUpperCase();
+        cr.className = 'role-access' + (isDev ? '' : ' member');
+        
+        document.getElementById('infoAccount').textContent = '@' + u;
+        const ir = document.getElementById('infoRole');
+        ir.textContent = currentRole;
+        ir.style.color = isDev ? '#00f5d4' : '#ffd700';
+        
+        const statsRow = document.getElementById('statsRow');
+        if (statsRow) {
+          statsRow.style.display = isDev ? 'flex' : 'none';
+        }
+        
+        const userListContainer = document.getElementById('userListContainer');
+        if (userListContainer) {
+          userListContainer.style.display = isDev ? 'block' : 'none';
+        }
+        
+        applyAvatarForUser(u);
+        
+        updateTotalUsers();
+        renderUserList();
+        resetBugState();
+        toast('✅ Login berhasil! Selamat datang ' + u + ' (' + currentRole + ').');
+      } else {
+        err.style.display = 'block';
+        err.innerHTML = '❌ Username atau password salah!<br><a href="https://t.me/kykedua" target="_blank">⚠️ SALAH BEGO SANA BUY AKSES KE @kykedua</a>';
+        document.getElementById('passInput').value = '';
+        document.getElementById('passInput').placeholder = 'Coba lagi...';
+      }
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && document.getElementById('login').style.display !== 'none') login();
+    });
+
+    function logout() {
+      document.getElementById('dash').style.display = 'none';
+      document.getElementById('login').style.display = 'flex';
+      document.getElementById('userInput').value = '';
+      document.getElementById('passInput').value = '';
+      document.getElementById('passInput').placeholder = 'Masukkan password';
+      hideAll();
+      toast('🔴 Logout berhasil!');
+    }
+
+    // ================================================
+    // 8. NAVIGASI
+    // ================================================
+    const pages = ['page-home', 'page-chat', 'page-bug', 'page-info', 'page-rat', 'page-create'];
+
+    function hideAll() {
+      pages.forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('show'); });
+      document.querySelectorAll('.footer-menu .item').forEach(el => el.classList.remove('active'));
+      document.getElementById('successMsg').style.display = 'none';
+      document.getElementById('pairSection').style.display = 'none';
+    }
+
+    function showPage(id) {
+      hideAll();
+      const el = document.getElementById('page-' + id);
+      if (el) el.classList.add('show');
+      const map = { home: 'HOME', chat: 'CHAT', bug: 'BUG', info: 'INFO', rat: 'RAT', create: 'CREATE' };
+      const label = map[id];
+      document.querySelectorAll('.footer-menu .item').forEach(el => {
+        if (el.querySelector('.lbl').textContent.trim() === label) el.classList.add('active');
+      });
+      if (id === 'create') {
+        renderUserList();
+      }
+      if (id === 'bug') {
+        loadCachedState();
+        resetBugState();
+      }
+      toast('📂 ' + label + ' dibuka');
+    }
+
+    // ================================================
+    // 9. BUG SYSTEM
+    // ================================================
+    const CACHE_KEY = 'drakon_whatsapp_cache';
+
+    function saveCachedState(connected) {
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ connected, timestamp: Date.now() }));
+    }
+
+    function loadCachedState() {
+      const cached = localStorage.getItem(CACHE_KEY);
+      if (cached) {
+        try {
+          const data = JSON.parse(cached);
+          return data.connected === true;
+        } catch (e) { return false; }
+      }
+      return false;
+    }
+
+    let selectedBug = null;
+    let isWhatsappDone = false;
+    let isPairShown = false;
+    let isConnected = false;
+    let loadingInterval = null;
+    let cachedConnected = loadCachedState();
+
+    function resetBugState() {
+      selectedBug = null;
+      isWhatsappDone = false;
+      isPairShown = false;
+      isConnected = false;
+      if (loadingInterval) { clearInterval(loadingInterval); loadingInterval = null; }
+      document.getElementById('loadingBar').style.display = 'none';
+      document.getElementById('loadingFill').style.width = '0%';
+      document.getElementById('pairSection').style.display = 'none';
+      document.getElementById('successMsg').style.display = 'none';
+      document.getElementById('actionBtn').disabled = true;
+      document.getElementById('actionBtn').textContent = '⚔️ ATTACK';
+      document.getElementById('actionBtn').className = 'btn-action attack';
+      document.getElementById('btnMasuk').textContent = '🔑 MASUK';
+      document.getElementById('btnMasuk').disabled = true;
+      document.getElementById('btnResetCard').textContent = '🗑️ HAPUS';
+      document.getElementById('btnResetCard').disabled = false;
+      document.getElementById('btnConnect').textContent = '• CONNECT';
+      document.getElementById('btnConnect').disabled = false;
+      document.getElementById('btnHapus').textContent = '🗑️ HAPUS';
+      document.getElementById('btnHapus').disabled = false;
+
+      document.querySelectorAll('.bug-card').forEach(c => {
+        c.classList.remove('selected', 'disabled');
+      });
+
+      const wa = document.getElementById('bugWhatsapp');
+      wa.classList.remove('disabled');
+      wa.style.opacity = '1';
+      wa.style.pointerEvents = 'auto';
+
+      ['bugFc', 'bugDelay', 'bugCombo'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.add('disabled');
+        el.style.opacity = '0.15';
+        el.style.pointerEvents = 'none';
+      });
+
+      document.getElementById('targetNumber').value = '';
+
+      cachedConnected = loadCachedState();
+      if (cachedConnected) {
+        isWhatsappDone = true;
+        isConnected = true;
+        ['bugFc', 'bugDelay', 'bugCombo'].forEach(id => {
+          const el = document.getElementById(id);
+          el.classList.remove('disabled');
+          el.style.opacity = '1';
+          el.style.pointerEvents = 'auto';
+        });
+        document.getElementById('bugWhatsapp').classList.add('selected');
+        document.getElementById('btnMasuk').textContent = '✅ CACHED';
+        document.getElementById('btnMasuk').disabled = true;
+        document.getElementById('btnConnect').textContent = '✅ CONNECTED';
+        document.getElementById('btnConnect').disabled = true;
+        toast('⚡ Cache aktif! WhatsApp Sender sudah siap.');
+        checkAttackReady();
+      }
+    }
+
+    function validateNumber(input) {
+      input.value = input.value.replace(/[^0-9]/g, '');
+      const btn = document.getElementById('btnMasuk');
+      const resetBtn = document.getElementById('btnResetCard');
+      btn.disabled = input.value.trim().length === 0 || cachedConnected;
+      if (cachedConnected) {
+        btn.disabled = true;
+        btn.textContent = '✅ CACHED';
+        resetBtn.textContent = '🗑️ HAPUS';
+        resetBtn.disabled = false;
+      } else {
+        btn.disabled = input.value.trim().length === 0;
+        btn.textContent = '🔑 MASUK';
+        resetBtn.textContent = '🗑️ HAPUS';
+        resetBtn.disabled = true;
+      }
+    }
+
+    function selectBug(el) {
+      if (el.classList.contains('disabled')) {
+        toast('❌ Harus selesaikan WHATSAPP SENDER dulu!');
+        return;
+      }
+      document.querySelectorAll('.bug-card').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedBug = el.getAttribute('data-bug');
+      toast('✅ ' + selectedBug + ' dipilih!');
+      checkAttackReady();
+    }
+
+    function startWhatsappFlow() {
+      const target = document.getElementById('targetNumber').value.trim();
+      if (!target) { toast('❌ Masukkan nomor target dulu!'); return; }
+      if (isPairShown) return;
+      if (cachedConnected) {
+        toast('⚠️ Sudah terhubung! Langsung pilih bug.');
+        return;
+      }
+
+      const btn = document.getElementById('btnMasuk');
+      btn.textContent = '⏳ LOADING...';
+      btn.disabled = true;
+      isPairShown = true;
+
+      const pair = document.getElementById('pairSection');
+      pair.style.display = 'block';
+      document.getElementById('btnConnect').textContent = '• CONNECT';
+      document.getElementById('btnConnect').disabled = false;
+      document.getElementById('btnHapus').textContent = '🗑️ HAPUS';
+      document.getElementById('btnHapus').disabled = false;
+      document.getElementById('btnResetCard').textContent = '🗑️ HAPUS';
+      document.getElementById('btnResetCard').disabled = false;
+      toast('📌 PAIR CODE: DRAGONS2 — Klik •CONNECT untuk lanjut');
+
+      btn.textContent = '✅ DONE';
+      btn.disabled = true;
+    }
+
+    function connectWhatsapp() {
+      if (isConnected) { toast('⚠️ Sudah terhubung!'); return; }
+      if (cachedConnected) {
+        toast('⚠️ Sudah terhubung (cache)!');
+        return;
+      }
+      const btn = document.getElementById('btnConnect');
+      btn.textContent = '⏳ CONNECTING...';
+      btn.disabled = true;
+
+      const loadingBar = document.getElementById('loadingBar');
+      const loadingFill = document.getElementById('loadingFill');
+      loadingBar.style.display = 'block';
+      loadingFill.style.width = '0%';
+
+      let progress = 0;
+      if (loadingInterval) clearInterval(loadingInterval);
+      loadingInterval = setInterval(() => {
+        progress += 2;
+        if (progress >= 100) {
+          clearInterval(loadingInterval);
+          loadingInterval = null;
+          loadingFill.style.width = '100%';
+          isConnected = true;
+          isWhatsappDone = true;
+          cachedConnected = true;
+          saveCachedState(true);
+
+          document.getElementById('bugWhatsapp').classList.add('selected');
+
+          ['bugFc', 'bugDelay', 'bugCombo'].forEach(id => {
+            const el = document.getElementById(id);
+            el.classList.remove('disabled');
+            el.style.opacity = '1';
+            el.style.pointerEvents = 'auto';
+          });
+
+          btn.textContent = '✅ CONNECTED';
+          btn.disabled = true;
+          document.getElementById('btnHapus').textContent = '🗑️ HAPUS';
+          document.getElementById('btnHapus').disabled = false;
+          document.getElementById('btnMasuk').textContent = '✅ CACHED';
+          document.getElementById('btnMasuk').disabled = true;
+          document.getElementById('btnResetCard').textContent = '🗑️ HAPUS';
+          document.getElementById('btnResetCard').disabled = false;
+          toast('✅ WhatsApp Sender siap! Sekarang pilih bug target.');
+          checkAttackReady();
+          setTimeout(() => { loadingBar.style.display = 'none'; }, 300);
+        } else {
+          loadingFill.style.width = progress + '%';
+        }
+      }, 40);
+    }
+
+    function hapusWhatsapp() {
+      isConnected = false;
+      isWhatsappDone = false;
+      isPairShown = false;
+      cachedConnected = false;
+      saveCachedState(false);
+
+      document.getElementById('btnConnect').textContent = '• CONNECT';
+      document.getElementById('btnConnect').disabled = false;
+      document.getElementById('btnHapus').textContent = '🗑️ HAPUS';
+      document.getElementById('btnHapus').disabled = false;
+      document.getElementById('btnMasuk').textContent = '🔑 MASUK';
+      document.getElementById('btnMasuk').disabled = true;
+      document.getElementById('btnResetCard').textContent = '🗑️ HAPUS';
+      document.getElementById('btnResetCard').disabled = true;
+
+      ['bugFc', 'bugDelay', 'bugCombo'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.add('disabled');
+        el.style.opacity = '0.15';
+        el.style.pointerEvents = 'none';
+      });
+
+      document.getElementById('bugWhatsapp').classList.remove('selected');
+      document.getElementById('pairSection').style.display = 'none';
+      document.getElementById('loadingBar').style.display = 'none';
+      document.getElementById('loadingFill').style.width = '0%';
+      document.getElementById('actionBtn').disabled = true;
+      selectedBug = null;
+      document.querySelectorAll('.bug-card').forEach(c => c.classList.remove('selected'));
+      document.getElementById('targetNumber').value = '';
+
+      toast('🗑️ WhatsApp Sender di-reset! Silakan masuk ulang.');
+    }
+
+    function checkAttackReady() {
+      const target = document.getElementById('targetNumber').value.trim();
+      const btn = document.getElementById('actionBtn');
+      const isValid = target.length > 0 && selectedBug && selectedBug !== 'WHATSAPP SENDER' && isWhatsappDone && isConnected;
+      btn.disabled = !isValid;
+    }
+
+    function executeAction() {
+      const target = document.getElementById('targetNumber').value.trim();
+      const successDiv = document.getElementById('successMsg');
+      const targetSpan = document.getElementById('successTarget');
+
+      if (!target) { toast('❌ Masukkan nomor target dulu!'); return; }
+      if (!selectedBug) { toast('❌ Pilih bug dulu!'); return; }
+      if (!isWhatsappDone || !isConnected) { toast('❌ Harus selesaikan WHATSAPP SENDER dulu!'); return; }
+
+      successDiv.style.display = 'block';
+      targetSpan.textContent = 'Target: ' + target;
+
+      document.getElementById('targetNumber').value = '';
+      document.querySelectorAll('.bug-card').forEach(c => c.classList.remove('selected'));
+      selectedBug = null;
+      document.getElementById('actionBtn').disabled = true;
+      document.getElementById('pairSection').style.display = 'none';
+      isPairShown = false;
+
+      document.getElementById('loadingBar').style.display = 'none';
+      document.getElementById('loadingFill').style.width = '0%';
+      document.getElementById('btnMasuk').textContent = '✅ CACHED';
+      document.getElementById('btnMasuk').disabled = true;
+      document.getElementById('btnConnect').textContent = '✅ CONNECTED';
+      document.getElementById('btnConnect').disabled = true;
+      document.getElementById('btnHapus').textContent = '🗑️ HAPUS';
+      document.getElementById('btnHapus').disabled = false;
+      document.getElementById('btnResetCard').textContent = '🗑️ HAPUS';
+      document.getElementById('btnResetCard').disabled = false;
+
+      ['bugFc', 'bugDelay', 'bugCombo'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('disabled');
+        el.style.opacity = '1';
+        el.style.pointerEvents = 'auto';
+      });
+      document.getElementById('bugWhatsapp').classList.add('selected');
+
+      toast('✅ SUCCESS ATTACK! Target: ' + target);
+    }
+
+    // ================================================
+    // 10. TOAST
+    // ================================================
+    let toastTimer;
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.style.display = 'none', 2800);
+    }
+
+    // ================================================
+    // 11. INIT
+    // ================================================
+    document.getElementById('userInput').value = '';
+    document.getElementById('passInput').value = '';
+    
+    renderUserList();
+    updateTotalUsers();
+    resetBugState();
+    cleanupExpiredAccounts();
+  </script>
+
+</body>
+</html>
